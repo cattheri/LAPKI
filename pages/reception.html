@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Запись на приём</title>
+    <link rel="stylesheet" href="../styles/style-reception.css">
+</head>
+
+<body>
+    <header>
+        <a href="../pages/specialists.html"><img class="arrow" src="../assets/img/arrow.png"></a>
+        <p class="name-pass">Запись на приём</p>
+    </header>
+    <main>
+        <div class="fulldiv-select">
+            <div class="div-select">
+                <p class="font">1 июня</p>
+                <p class="font">пн</p>
+            </div>
+            <div class="div-select">
+                <p class="font">2 июня</p>
+                <p class="font">вт</p>
+            </div>
+            <div class="div-select">
+                <p class="font">3 июня</p>
+                <p class="font">ср</p>
+            </div>
+            <div class="div-select">
+                <p class="font">4 июня</p>
+                <p class="font">чт</p>
+            </div>
+            <div class="div-select">
+                <p class="font">5 июня</p>
+                <p class="font">пт</p>
+            </div>
+            <div class="div-select">
+                <p class="font">6 июня</p>
+                <p class="font">сб</p>
+            </div>
+            <div class="div-select">
+                <p class="font">7 июня</p>
+                <p class="font">вс</p>
+            </div>
+        </div>
+        <div class="pos-search">
+            <input class="search" type="text" placeholder="Поиск врачей..">
+            <p class="font2">Специалисты</p>
+        </div>
+        <div class="div-card">
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special1.png">
+                <div class="text-special">
+                    <p class="font">Смирова Аля Николаевна</p>
+                    <p class="font3">Терапевт</p>
+                    <p class="font">от 2600 рублей</p>
+
+                </div>
+            </div>
+            <hr>
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special2.png">
+                <div class="text-special">
+                    <p class="font">Волкова Зоя Ивановна</p>
+                    <p class="font3">Хирург</p>
+                    <p class="font">от 3600 рублей</p>
+                </div>
+            </div>
+            <hr>
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special3.png">
+                <div class="text-special">
+                    <p class="font">Волкова Нина Ивановна</p>
+                    <p class="font3">Кардиолог</p>
+                    <p class="font">от 3600 рублей</p>
+                </div>
+            </div>
+            <hr>
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special4.png">
+                <div class="text-special">
+                    <p class="font">Нова Лина Ивановна</p>
+                    <p class="font3">Невролог</p>
+                    <p class="font">от 3600 рублей</p>
+                </div>
+            </div>
+            <hr>
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special5.png">
+                <div class="text-special">
+                    <p class="font">Риш Александр Иванов</p>
+                    <p class="font3">Невролог</p>
+                    <p class="font">от 3600 рублей</p>
+                </div>
+            </div>
+            <hr>
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special6.png">
+                <div class="text-special">
+                    <p class="font">Бах Иван Александрович</p>
+                    <p class="font3">Невролог</p>
+                    <p class="font">от 3600 рублей</p>
+                </div>
+            </div>
+            <hr>
+            <div class="card-special">
+                <img class="img-special" src="../assets/img/special7.png">
+                <div class="text-special">
+                    <p class="font">Ким Антон Артемович</p>
+                    <p class="font3">Невролог</p>
+                    <p class="font">от 3600 рублей</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    <div id="time-modal" class="modal">
+        <div class="modal-content">
+            <p class="modal-title">Выберите время</p>
+
+            <div class="time-grid">
+                <div class="time-cell">09:00</div>
+                <div class="time-cell">09:30</div>
+                <div class="time-cell">10:00</div>
+                <div class="time-cell">10:30</div>
+                <div class="time-cell">11:00</div>
+                <div class="time-cell">11:30</div>
+            </div>
+            <div class="div-butt">
+                <button class="close-modal">Отмена</button>
+                <button class="confirm-modal" style="display:none;">Подтвердить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const dateBlocks = document.querySelectorAll('.div-select');
+        const cards = document.querySelectorAll('.card-special');
+
+        let selectedDate = null;
+        let selectedTime = null;
+
+        // -------------- выделение даты --------------
+        dateBlocks.forEach(block => {
+            block.addEventListener('click', () => {
+
+                // повторное нажатие → снятие выбора
+                if (selectedDate === block) {
+                    block.classList.remove('active');
+                    selectedDate = null;
+
+                    cards.forEach(card => {
+                        const btn = card.querySelector('.choose-time-btn');
+                        if (btn) btn.remove();
+                    });
+
+                    return;
+                }
+
+                dateBlocks.forEach(b => b.classList.remove('active'));
+                block.classList.add('active');
+                selectedDate = block;
+
+                cards.forEach(card => {
+                    if (!card.querySelector('.choose-time-btn')) {
+                        const btn = document.createElement('button');
+                        btn.classList.add('choose-time-btn');
+                        btn.textContent = "Выбрать время";
+                        btn.addEventListener('click', openModal);
+
+                        // вставляем прямо в card, кнопка абсолютная, hr не смещается
+                        card.appendChild(btn);
+                    }
+
+                    // показать/скрыть кнопку при выборе даты
+                    if (selectedDate) {
+                        card.querySelector('.choose-time-btn').style.display = 'block';
+                    } else {
+                        card.querySelector('.choose-time-btn').style.display = 'none';
+                    }
+                });
+
+            });
+        });
+
+
+        // -------------- модалка --------------
+        const modal = document.getElementById('time-modal');
+        const closeBtn = document.querySelector('.close-modal');
+        const confirmBtn = document.querySelector('.confirm-modal');
+        const timeCells = document.querySelectorAll('.time-cell');
+
+        function openModal() {
+            modal.style.display = 'flex';
+            closeBtn.style.display = 'block';
+            confirmBtn.style.display = 'none';
+            selectedTime = null;
+
+            // убрать старое выделение времени
+            timeCells.forEach(c => c.classList.remove('active'));
+        }
+
+        closeBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+        });
+
+        // выбор времени
+        timeCells.forEach(cell => {
+            cell.addEventListener('click', () => {
+                timeCells.forEach(c => c.classList.remove('active'));
+                cell.classList.add('active');
+
+                selectedTime = cell.textContent;
+
+                // показать кнопку "Подтвердить"
+                closeBtn.style.display = 'none';
+                confirmBtn.style.display = 'block';
+            });
+        });
+
+        // подтверждение
+        confirmBtn.addEventListener('click', () => {
+            alert("Запись на " + selectedTime + " подтверждена!");
+
+            modal.style.display = 'none';
+        });
+
+        // закрытие по клику вне окна
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.style.display = 'none';
+        });
+    </script>
+
+
+
+</body>
+
+</html>

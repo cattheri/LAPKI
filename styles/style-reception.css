@@ -1,0 +1,287 @@
+p {
+    margin: 0;
+}
+
+main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    background: white;
+}
+
+body {
+   margin: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: #F2F2F2;
+}
+hr {
+    color: #E4E4E4;
+    border: 1px solid;
+    width: 85%;
+    margin: 0;
+}
+* {
+    box-sizing: border-box;
+    font-family: Montserrat;
+    max-width: 100%;
+}
+
+@font-face {
+    font-family: Montserrat;
+    src: url(../assets/fonts/Montserrat-SemiBold.ttf);
+}
+
+header {
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 19px 22px;
+    background-color: white;
+}
+
+.arrow {
+    width: 10px;
+    height: 20px;
+}
+
+.name-pass {
+    font-size: 18px;
+    flex: 1;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pos-search {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.search {
+    background: #E5E5E5 url(../assets/img/lupa.png) no-repeat 13px;
+    background-size: 17px 17px;
+    border-radius: 15px;
+    width: 295px;
+    height: 34px;
+    border: none;
+    padding: 11px 0 11px 36px;
+    outline: none;
+    margin: 11px 0;
+    color: #878787;
+    font-size: 11px;
+}
+.font {
+    font-size: 13px;
+}
+
+.font2 {
+    font-size: 15px;
+    margin: 8px 0 15px 0;
+}
+
+.font3 {
+    font-size: 12px;
+    color: #7E7E7E;
+}
+
+/* Карточки специалистов */
+.div-card {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    align-items: center;
+    margin-bottom: 100px;
+    width: 100%;
+}
+
+.card-special {
+    display: flex;
+    gap: 13px;
+    width: 100%;
+    max-width: 300px;
+    position: relative; /* важно для абсолютного позиционирования кнопки */
+}
+
+.img-special {
+    margin-left: 12px;
+    width: 73px;
+    height: 73px;
+}
+
+.text-special {
+    flex: 1;
+    margin-right: 13px;
+    display: flex;
+    flex-direction: column;
+}
+.button-slot {
+    height: 32px;   
+    margin-top: 6px;
+}
+
+.fulldiv-select {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding: 10px 15px 10px 15px;
+}
+.fulldiv-select::-webkit-scrollbar {
+    display: none;      
+}
+.div-select {
+    flex: 0 0 auto;
+    color: white;
+    background-color: #4D75AF;
+    width: 76px;
+    height: 42px;
+    border-radius: 10px;
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+/* Активная дата */
+.div-select.active {
+    background-color: #0E284D;
+}
+
+/* Кнопка в карточке */
+.choose-time-btn {
+    position: absolute; /* поверх карточки */
+    right: 10px;
+    top: 55px;
+    background: #4D75AF;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    display: none;      /* по умолчанию скрыта */
+    z-index: 10;        /* чтобы кнопка была поверх всего */
+}
+.choose-time-btn:hover {
+    opacity: 0.9;
+}
+
+/* Модалка */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    width: 250px;
+    text-align: center;
+}
+
+.modal-title {
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+.time-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.time-cell {
+    background: #E6E6E6;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.time-cell:hover {
+    background: #0E284D;
+    color: white;
+}
+
+.close-modal {
+    margin-top: 15px;
+    background: #4D75AF;
+    color: white;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+.confirm-modal {
+    background: #4D75AF;
+    color: white;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 15px;
+}
+.div-butt {
+    display: flex;
+    justify-content: center;
+}
+
+@media (orientation: landscape) {
+
+    body {
+        overflow-x: hidden;
+    }
+ .font {
+        font-size: 14px;
+    }
+
+    .pos-search .search {
+        width: 365px;
+        height: 34px;
+        padding: 13px 0 13px 40px;
+        font-size: 12px;
+        background-size: 20px 20px;
+        background-position: 15px center;
+    }
+
+    .font2 {
+        font-size: 17px;
+    }
+
+    .font3 {
+        font-size: 13px;
+    }
+
+    .div-card {
+        gap: 30px;
+        margin-bottom: 100px;
+    }
+
+    .card-special {
+        max-width: 400px; /* горизонтальная ширина */
+        gap: 20px;
+        width: 100%;
+    }
+
+    .img-special {
+        width: 85px;
+        height: 85px;
+        margin-left: 20px;
+    }
+
+    .text-special {
+        margin-right: 20px;
+    }
+
+}

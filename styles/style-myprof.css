@@ -1,0 +1,240 @@
+* {
+    box-sizing: border-box;
+    font-family: Montserrat;
+}
+
+@font-face {
+    font-family: Montserrat;
+    src: url(../assets/fonts/Montserrat-SemiBold.ttf);
+}
+
+body {
+    margin: 0;
+    background-color: #F2F2F2;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+header {
+    margin: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header img {
+    width: 32px;
+    height: auto;
+}
+
+main {
+    margin: 0 22px;
+    flex: 1;
+}
+
+.artic-white {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    display: flex;
+    gap: 15px;
+}
+
+.ava-pet {
+    width: 70px;
+    height: 70px;
+}
+
+p {
+    margin: 0;
+}
+
+
+.font {
+    font-size: 14px;
+}
+
+.font-2 {
+    font-size: 11px;
+    color: #7E7E7E;
+}
+
+.font-3 {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.font-4 {
+    font-size: 14px;
+}
+.font-5 {
+    font-size: 20px;
+}
+
+.div-blue,
+.div-green {
+    width: 100%;
+    background: #D0DDF0;
+    border-radius: 20px;
+    height: 60px;
+    margin-top: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 18px;
+}
+
+.div-green {
+    background: #D5E8D0;
+}
+
+.paws {
+    width: 35px;
+    height: 25px;
+    margin-right: 10px;
+
+}
+.plus {
+    width: 30px;
+    height: 30px;
+}
+
+
+.div-widgets {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 15px;
+    margin-top: 14px;
+}
+
+.widgets {
+    background: white;
+    border-radius: 10px;
+    padding: 12px;
+    height: 95px;
+    display: flex;
+    flex-direction: column;
+}
+
+
+.bowl,
+.moon {
+    width: 26px;
+    height: auto;
+}
+
+
+.font-wid {
+    font-size: 13px;
+    margin-top: auto;
+}
+
+
+
+footer {
+    background: #E4E4E4;
+    border-radius: 50px 50px 0 0;
+    border: 2px solid white;
+    height: 61px;
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    z-index: 10;
+}
+
+.div-butt {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+    gap: 40px;
+}
+
+.butt-pet-prof {
+    width: 30px;
+    height: 30px;
+}
+
+a {
+    text-decoration: none;
+    color: black;
+}
+
+
+header .icon {
+    width: 75px;
+    height: auto;
+}
+
+
+header img:last-child {
+    width: 25px;
+    height: auto;
+}
+
+@media screen and (orientation: landscape) {
+
+    header {
+        margin: 10px 30px;
+    }
+
+    main {
+        margin: 0 40px;
+    }
+
+    .artic-white {
+        padding: 16px;
+        border-radius: 15px;
+    }
+
+    .ava-pet {
+        width: 85px;
+        height: 85px;
+    }
+
+    .font {
+        font-size: 16px;
+    }
+
+    .font-2 {
+        font-size: 12px;
+    }
+
+    .font-3 {
+        font-size: 14px;
+    }
+
+    .font-4 {
+        font-size: 15px;
+    }
+
+    .div-yellow,
+    .div-blue {
+        height: 65px;
+        padding: 0 24px;
+    }
+
+    .div-widgets {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+
+    .widgets {
+        height: 105px;
+    }
+
+    .font-wid {
+        font-size: 14px;
+    }
+    footer {
+        height: 65px;
+    }
+    .div-butt {
+        gap: 50px;
+    }
+    .butt-pet-prof {
+        width: 32px;
+        height: 32px;
+    }
+}
