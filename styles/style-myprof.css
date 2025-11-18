@@ -54,24 +54,24 @@ p {
 
 
 .font {
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .font-2 {
-    font-size: 11px;
+    font-size: 12px;
     color: #7E7E7E;
 }
 
 .font-3 {
-    font-size: 13px;
+    font-size: 14px;
     margin-top: 4px;
 }
 
 .font-4 {
-    font-size: 14px;
+    font-size: 15px;
 }
 .font-5 {
-    font-size: 20px;
+    font-size: 21px;
 }
 
 .div-blue,
@@ -128,7 +128,7 @@ p {
 
 
 .font-wid {
-    font-size: 13px;
+    font-size: 14px;
     margin-top: auto;
 }
 
@@ -173,6 +173,9 @@ header img:last-child {
     width: 25px;
     height: auto;
 }
+.div-paws {
+    display: flex;
+}
 
 @media screen and (orientation: landscape) {
 
@@ -195,23 +198,23 @@ header img:last-child {
     }
 
     .font {
-        font-size: 16px;
+        font-size: 19px;
     }
 
     .font-2 {
-        font-size: 12px;
-    }
-
-    .font-3 {
-        font-size: 14px;
-    }
-
-    .font-4 {
         font-size: 15px;
     }
 
-    .div-yellow,
-    .div-blue {
+    .font-3 {
+        font-size: 17px;
+    }
+
+    .font-4 {
+        font-size: 18px;
+    }
+
+    .div-blue,
+    .div-green {
         height: 65px;
         padding: 0 24px;
     }
@@ -225,7 +228,7 @@ header img:last-child {
     }
 
     .font-wid {
-        font-size: 14px;
+        font-size: 17px;
     }
     footer {
         height: 65px;

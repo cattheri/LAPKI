@@ -45,21 +45,20 @@
             </div>
         </div>
         <div class="pos-search">
-            <input class="search" type="text" placeholder="Поиск врачей..">
+            <input class="search" type="text" placeholder="Поиск врачей.." id="search-input">
             <p class="font2">Специалисты</p>
         </div>
-        <div class="div-card">
-            <div class="card-special">
+        <div class="div-card" id="doctors-container">
+            <div class="card-special" data-name="Смина Аля Николаевна" data-specialty="Терапевт">
                 <img class="img-special" src="../assets/img/special1.png">
                 <div class="text-special">
-                    <p class="font">Смирова Аля Николаевна</p>
+                    <p class="font">Смина Аля Николаевна</p>
                     <p class="font3">Терапевт</p>
                     <p class="font">от 2600 рублей</p>
-
                 </div>
             </div>
             <hr>
-            <div class="card-special">
+            <div class="card-special" data-name="Волкова Зоя Ивановна" data-specialty="Хирург">
                 <img class="img-special" src="../assets/img/special2.png">
                 <div class="text-special">
                     <p class="font">Волкова Зоя Ивановна</p>
@@ -68,7 +67,7 @@
                 </div>
             </div>
             <hr>
-            <div class="card-special">
+            <div class="card-special" data-name="Волкова Нина Ивановна" data-specialty="Кардиолог">
                 <img class="img-special" src="../assets/img/special3.png">
                 <div class="text-special">
                     <p class="font">Волкова Нина Ивановна</p>
@@ -77,7 +76,7 @@
                 </div>
             </div>
             <hr>
-            <div class="card-special">
+            <div class="card-special" data-name="Нова Лина Ивановна" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special4.png">
                 <div class="text-special">
                     <p class="font">Нова Лина Ивановна</p>
@@ -86,7 +85,7 @@
                 </div>
             </div>
             <hr>
-            <div class="card-special">
+            <div class="card-special" data-name="Риш Александр Иванов" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special5.png">
                 <div class="text-special">
                     <p class="font">Риш Александр Иванов</p>
@@ -95,16 +94,16 @@
                 </div>
             </div>
             <hr>
-            <div class="card-special">
+            <div class="card-special" data-name="Бах Тим Александрович" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special6.png">
                 <div class="text-special">
-                    <p class="font">Бах Иван Александрович</p>
+                    <p class="font">Бах Тим Александрович</p>
                     <p class="font3">Невролог</p>
                     <p class="font">от 3600 рублей</p>
                 </div>
             </div>
             <hr>
-            <div class="card-special">
+            <div class="card-special" data-name="Ким Антон Артемович" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special7.png">
                 <div class="text-special">
                     <p class="font">Ким Антон Артемович</p>
@@ -135,10 +134,155 @@
 
     <script>
         const dateBlocks = document.querySelectorAll('.div-select');
-        const cards = document.querySelectorAll('.card-special');
+        let cards = document.querySelectorAll('.card-special');
 
         let selectedDate = null;
         let selectedTime = null;
+        let currentDoctor = '';
+
+        // IndexedDB для записей
+        const APPOINTMENT_DB_NAME = 'AppointmentsDB';
+        const APPOINTMENT_STORE_NAME = 'appointments';
+        let appointmentDB;
+
+        // Поиск специалистов
+        const searchInput = document.getElementById('search-input');
+        const doctorsContainer = document.getElementById('doctors-container');
+        let allDoctors = Array.from(document.querySelectorAll('.card-special'));
+        let allHrs = Array.from(document.querySelectorAll('hr'));
+
+        searchInput.addEventListener('input', function() {
+            const searchText = this.value.toLowerCase().trim();
+            
+            if (searchText === '') {
+                // Если поиск пустой, возвращаем исходный порядок
+                restoreOriginalOrder();
+                return;
+            }
+
+            // Сортируем врачей по релевантности
+            const sortedDoctors = allDoctors
+                .map(doctor => {
+                    const name = doctor.getAttribute('data-name').toLowerCase();
+                    const specialty = doctor.getAttribute('data-specialty').toLowerCase();
+                    
+                    // Проверяем совпадения в имени, фамилии, отчестве и специальности
+                    const nameParts = name.split(' ');
+                    let relevance = 0;
+                    
+                    // Полное совпадение имени
+                    if (name.includes(searchText)) relevance += 100;
+                    
+                    // Совпадение по фамилии
+                    if (nameParts[0].includes(searchText)) relevance += 50;
+                    
+                    // Совпадение по имени
+                    if (nameParts[1] && nameParts[1].includes(searchText)) relevance += 30;
+                    
+                    // Совпадение по отчеству
+                    if (nameParts[2] && nameParts[2].includes(searchText)) relevance += 20;
+                    
+                    // Совпадение по специальности
+                    if (specialty.includes(searchText)) relevance += 10;
+                    
+                    // Частичные совпадения в любом слове
+                    nameParts.forEach(part => {
+                        if (part.includes(searchText)) relevance += 5;
+                    });
+                    
+                    return { doctor, relevance };
+                })
+                .filter(item => item.relevance > 0) // Оставляем только релевантные
+                .sort((a, b) => b.relevance - a.relevance) // Сортируем по убыванию релевантности
+                .map(item => item.doctor);
+
+            // Очищаем контейнер
+            doctorsContainer.innerHTML = '';
+            
+            // Добавляем отсортированных врачей с разделителями
+            if (sortedDoctors.length > 0) {
+                sortedDoctors.forEach((doctor, index) => {
+                    doctorsContainer.appendChild(doctor);
+                    if (index < sortedDoctors.length - 1) {
+                        const hr = document.createElement('hr');
+                        doctorsContainer.appendChild(hr);
+                    }
+                });
+            } else {
+                // Если ничего не найдено
+                doctorsContainer.innerHTML = '<p style="text-align: center; color: #666; margin: 20px;">Специалисты не найдены</p>';
+            }
+
+            // Обновляем ссылки на карточки
+            cards = document.querySelectorAll('.card-special');
+        });
+
+        // Функция восстановления исходного порядка
+        function restoreOriginalOrder() {
+            doctorsContainer.innerHTML = '';
+            allDoctors.forEach((doctor, index) => {
+                doctorsContainer.appendChild(doctor);
+                if (index < allDoctors.length - 1) {
+                    doctorsContainer.appendChild(allHrs[index]);
+                }
+            });
+            cards = document.querySelectorAll('.card-special');
+        }
+
+        // Инициализация базы данных записей
+        function initAppointmentDB() {
+            const request = indexedDB.open(APPOINTMENT_DB_NAME, 1);
+
+            request.onupgradeneeded = function (event) {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains(APPOINTMENT_STORE_NAME)) {
+                    const store = db.createObjectStore(APPOINTMENT_STORE_NAME, {
+                        keyPath: 'id',
+                        autoIncrement: true
+                    });
+                    store.createIndex('doctor', 'doctor', { unique: false });
+                    store.createIndex('date', 'date', { unique: false });
+                    store.createIndex('time', 'time', { unique: false });
+                }
+            };
+
+            request.onsuccess = function (event) {
+                appointmentDB = event.target.result;
+                console.log('База данных записей подключена');
+            };
+
+            request.onerror = function (event) {
+                console.error('Ошибка базы данных записей:', event.target.error);
+            };
+        }
+
+        // Сохранение записи
+        function saveAppointment(doctor, date, time) {
+            if (!appointmentDB) {
+                console.error('База данных не инициализирована');
+                return;
+            }
+
+            const transaction = appointmentDB.transaction([APPOINTMENT_STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(APPOINTMENT_STORE_NAME);
+
+            const appointment = {
+                doctor: doctor,
+                date: date,
+                time: time,
+                timestamp: new Date().toISOString()
+            };
+
+            const request = store.add(appointment);
+
+            request.onsuccess = function () {
+                console.log('Запись сохранена:', appointment);
+            };
+
+            request.onerror = function () {
+                console.error('Ошибка при сохранении записи');
+            };
+        }
 
         // -------------- выделение даты --------------
         dateBlocks.forEach(block => {
@@ -168,11 +312,10 @@
                         btn.textContent = "Выбрать время";
                         btn.addEventListener('click', openModal);
 
-                        // вставляем прямо в card, кнопка абсолютная, hr не смещается
-                        card.appendChild(btn);
+                        const textSpecial = card.querySelector('.text-special');
+                        textSpecial.appendChild(btn);
                     }
 
-                    // показать/скрыть кнопку при выборе даты
                     if (selectedDate) {
                         card.querySelector('.choose-time-btn').style.display = 'block';
                     } else {
@@ -183,14 +326,18 @@
             });
         });
 
-
         // -------------- модалка --------------
         const modal = document.getElementById('time-modal');
         const closeBtn = document.querySelector('.close-modal');
         const confirmBtn = document.querySelector('.confirm-modal');
         const timeCells = document.querySelectorAll('.time-cell');
 
-        function openModal() {
+        function openModal(event) {
+            // Получаем карточку врача, в которой была нажата кнопка
+            const card = event.target.closest('.card-special');
+            const doctorElement = card.querySelector('.text-special .font:first-child');
+            currentDoctor = doctorElement ? doctorElement.textContent : 'Неизвестный врач';
+            
             modal.style.display = 'flex';
             closeBtn.style.display = 'block';
             confirmBtn.style.display = 'none';
@@ -220,18 +367,35 @@
 
         // подтверждение
         confirmBtn.addEventListener('click', () => {
-            alert("Запись на " + selectedTime + " подтверждена!");
+            if (selectedTime && currentDoctor) {
+                const date = selectedDate ? selectedDate.querySelector('.font:first-child').textContent : 'Неизвестная дата';
+                
+                // Сохраняем запись в базу данных
+                saveAppointment(currentDoctor, date, selectedTime);
 
-            modal.style.display = 'none';
+                alert(`Запись к ${currentDoctor} на ${date} в ${selectedTime} подтверждена!`);
+                modal.style.display = 'none';
+                
+                // Сбрасываем текущего врача
+                currentDoctor = '';
+
+                // Перенаправляем на главную страницу
+                setTimeout(() => {
+                    window.location.href = '../index.html';
+                }, 1000);
+            } else {
+                alert('Пожалуйста, выберите время');
+            }
         });
 
         // закрытие по клику вне окна
         modal.addEventListener('click', (e) => {
             if (e.target === modal) modal.style.display = 'none';
         });
+
+        // Инициализируем базу данных при загрузке страницы
+        initAppointmentDB();
     </script>
-
-
 
 </body>
 

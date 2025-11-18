@@ -20,68 +20,90 @@
     </header>
     <main>
         <div class="pos-search">
-            <input class="search" type="text" placeholder="Поиск врачей..">
+            <input class="search" type="text" placeholder="Поиск врачей.." id="search-input">
             <p class="font2">Специалисты</p>
         </div>
-        <div class="div-card">
-            <div class="card-special">
+        <div class="div-card" id="doctors-container">
+            <div class="card-special" data-name="Смина Аля Николаевна" data-specialty="Терапевт">
                 <img class="img-special" src="../assets/img/special1.png">
                 <div class="text-special">
-                    <p class="font">Смирова Аля Николаевна</p>
+                    <p class="font">Смина Аля Николаевна</p>
                     <p class="font3">Терапевт</p>
                     <p class="font">от 2600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
-            <div class="card-special">
+            <div class="card-special" data-name="Волкова Зоя Ивановна" data-specialty="Хирург">
                 <img class="img-special" src="../assets/img/special2.png">
                 <div class="text-special">
                     <p class="font">Волкова Зоя Ивановна</p>
                     <p class="font3">Хирург</p>
                     <p class="font">от 3600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
-            <div class="card-special">
+            <div class="card-special" data-name="Волкова Нина Ивановна" data-specialty="Кардиолог">
                 <img class="img-special" src="../assets/img/special3.png">
                 <div class="text-special">
                     <p class="font">Волкова Нина Ивановна</p>
                     <p class="font3">Кардиолог</p>
                     <p class="font">от 3600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
-            <div class="card-special">
+            <div class="card-special" data-name="Нова Лина Ивановна" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special4.png">
                 <div class="text-special">
                     <p class="font">Нова Лина Ивановна</p>
                     <p class="font3">Невролог</p>
                     <p class="font">от 3600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
-            <div class="card-special">
+            <div class="card-special" data-name="Риш Александр Иванов" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special5.png">
                 <div class="text-special">
                     <p class="font">Риш Александр Иванов</p>
                     <p class="font3">Невролог</p>
                     <p class="font">от 3600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
-            <div class="card-special">
+            <div class="card-special" data-name="Бах Тим Александрович" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special6.png">
                 <div class="text-special">
-                    <p class="font">Бах Иван Александрович</p>
+                    <p class="font">Бах Тим Александрович</p>
                     <p class="font3">Невролог</p>
                     <p class="font">от 3600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
-            <div class="card-special">
+            <div class="card-special" data-name="Ким Антон Артемович" data-specialty="Невролог">
                 <img class="img-special" src="../assets/img/special7.png">
                 <div class="text-special">
                     <p class="font">Ким Антон Артемович</p>
                     <p class="font3">Невролог</p>
                     <p class="font">от 3600 рублей</p>
+                    <button class="details-btn">Подробнее</button>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- Модальное окно -->
+    <div id="doctor-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <img id="modal-doctor-img" class="modal-doctor-img" src="">
+            <div class="modal-text">
+                <h3 id="modal-doctor-name"></h3>
+                <p id="modal-doctor-specialty"></p>
+                <p id="modal-doctor-price"></p>
+                <div id="modal-doctor-description"></div>
+            </div>
+        </div>
+    </div>
+
     <footer>
         <div class="div-butt">
             <a href="../index.html"><img class="butt-pet-prof" src="../assets/img/but-pet-prof-noactiv.png"></a>
@@ -90,6 +112,162 @@
             <a href="./myprof.html"><img class="butt-pet-prof" src="../assets/img/but-prof.png"></a>
         </div>
     </footer>
+
+    <script>
+        // Данные о специалистах
+        const doctorsData = {
+            'Смина Аля Николаевна': {
+                img: '../assets/img/special1.png',
+                specialty: 'Терапевт',
+                price: 'от 2600 рублей',
+                description: 'Опытный терапевт с 10-летним стажем работы. Специализируется на лечении и профилактике заболеваний домашних животных. Проводит комплексные обследования и назначает эффективное лечение.'
+            },
+            'Волкова Зоя Ивановна': {
+                img: '../assets/img/special2.png',
+                specialty: 'Хирург',
+                price: 'от 3600 рублей',
+                description: 'Высококвалифицированный хирург с опытом проведения сложных операций. Специализируется на ортопедической и абдоминальной хирургии. Использует современные методы и оборудование.'
+            },
+            'Волкова Нина Ивановна': {
+                img: '../assets/img/special3.png',
+                specialty: 'Кардиолог',
+                price: 'от 3600 рублей',
+                description: 'Кардиолог высшей категории. Занимается диагностикой и лечением заболеваний сердечно-сосудистой системы у животных. Проводит ЭХО-КГ, ЭКГ и другие кардиологические исследования.'
+            },
+            'Нова Лина Ивановна': {
+                img: '../assets/img/special4.png',
+                specialty: 'Невролог',
+                price: 'от 3600 рублей',
+                description: 'Ветеринарный невролог с 8-летним опытом. Специализируется на заболеваниях нервной системы, позвоночника и головного мозга. Проводит неврологические обследования и назначает комплексное лечение.'
+            },
+            'Риш Александр Иванов': {
+                img: '../assets/img/special5.png',
+                specialty: 'Невролог',
+                price: 'от 3600 рублей',
+                description: 'Невролог с опытом работы в ведущих ветеринарных клиниках. Занимается лечением эпилепсии, нарушений координации и других неврологических расстройств у животных.'
+            },
+            'Бах Тим Александрович': {
+                img: '../assets/img/special6.png',
+                specialty: 'Невролог',
+                price: 'от 3600 рублей',
+                description: 'Молодой перспективный невролог, специализирующийся на современных методах диагностики и лечения неврологических заболеваний. Постоянно повышает квалификацию на международных конференциях.'
+            },
+            'Ким Антон Артемович': {
+                img: '../assets/img/special7.png',
+                specialty: 'Невролог',
+                price: 'от 3600 рублей',
+                description: 'Опытный невролог, автор научных публикаций по ветеринарной неврологии. Специализируется на сложных случаях неврологических заболеваний и реабилитации животных после травм.'
+            }
+        };
+
+        // Элементы модального окна
+        const modal = document.getElementById('doctor-modal');
+        const modalImg = document.getElementById('modal-doctor-img');
+        const modalName = document.getElementById('modal-doctor-name');
+        const modalSpecialty = document.getElementById('modal-doctor-specialty');
+        const modalPrice = document.getElementById('modal-doctor-price');
+        const modalDescription = document.getElementById('modal-doctor-description');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // Поиск специалистов
+        const searchInput = document.getElementById('search-input');
+        const doctorsContainer = document.getElementById('doctors-container');
+        const allDoctors = Array.from(document.querySelectorAll('.card-special'));
+
+        searchInput.addEventListener('input', function() {
+            const searchText = this.value.toLowerCase().trim();
+            
+            if (searchText === '') {
+                // Если поиск пустой, возвращаем исходный порядок
+                allDoctors.forEach(doctor => {
+                    doctorsContainer.appendChild(doctor);
+                });
+                return;
+            }
+
+            // Сортируем врачей по релевантности
+            const sortedDoctors = allDoctors
+                .map(doctor => {
+                    const name = doctor.getAttribute('data-name').toLowerCase();
+                    const specialty = doctor.getAttribute('data-specialty').toLowerCase();
+                    
+                    // Проверяем совпадения в имени, фамилии, отчестве и специальности
+                    const nameParts = name.split(' ');
+                    let relevance = 0;
+                    
+                    // Полное совпадение имени
+                    if (name.includes(searchText)) relevance += 100;
+                    
+                    // Совпадение по фамилии
+                    if (nameParts[0].includes(searchText)) relevance += 50;
+                    
+                    // Совпадение по имени
+                    if (nameParts[1] && nameParts[1].includes(searchText)) relevance += 30;
+                    
+                    // Совпадение по отчеству
+                    if (nameParts[2] && nameParts[2].includes(searchText)) relevance += 20;
+                    
+                    // Совпадение по специальности
+                    if (specialty.includes(searchText)) relevance += 10;
+                    
+                    // Частичные совпадения в любом слове
+                    nameParts.forEach(part => {
+                        if (part.includes(searchText)) relevance += 5;
+                    });
+                    
+                    return { doctor, relevance };
+                })
+                .filter(item => item.relevance > 0) // Оставляем только релевантные
+                .sort((a, b) => b.relevance - a.relevance) // Сортируем по убыванию релевантности
+                .map(item => item.doctor);
+
+            // Очищаем контейнер
+            doctorsContainer.innerHTML = '';
+            
+            // Добавляем отсортированных врачей
+            if (sortedDoctors.length > 0) {
+                sortedDoctors.forEach(doctor => {
+                    doctorsContainer.appendChild(doctor);
+                });
+            } else {
+                // Если ничего не найдено
+                doctorsContainer.innerHTML = '<p style="text-align: center; color: #666; margin: 20px;">Специалисты не найдены</p>';
+            }
+        });
+
+        // Обработчики для кнопок "Подробнее"
+        document.querySelectorAll('.details-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const card = this.closest('.card-special');
+                const doctorName = card.getAttribute('data-name');
+                
+                // Заполняем модальное окно данными
+                const doctorData = doctorsData[doctorName];
+                if (doctorData) {
+                    modalImg.src = doctorData.img;
+                    modalName.textContent = doctorName;
+                    modalSpecialty.textContent = doctorData.specialty;
+                    modalPrice.textContent = doctorData.price;
+                    modalDescription.textContent = doctorData.description;
+                    
+                    // Показываем модальное окно
+                    modal.style.display = 'flex';
+                }
+            });
+        });
+
+        // Закрытие модального окна
+        closeBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Закрытие по клику вне окна
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    </script>
 </body>
 
 </html>

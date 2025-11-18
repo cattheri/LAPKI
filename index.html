@@ -21,10 +21,16 @@
                 <p class="font-2">Порода питомца</p>
                 <p class="font-2">GPS-питомца</p>
                 <a href="./pages/vetpassport.html">
-                    <p class="font-3">Ветпаспорт питомца ></p>
+                    <p class="font-3">Паспорт питомца ></p>
                 </a>
             </div>
         </div>
+        
+        <!-- Блок для отображения записей -->
+        <div id="appointments-container" class="appointments-container">
+            <!-- Записи будут добавляться сюда динамически -->
+        </div>
+        
         <div class="div-yellow">
             <p class="font-4">Добавить новую запись</p>
             <img class="plus" src="./assets/img/plus.png">
@@ -49,9 +55,204 @@
             <img class="butt-pet-prof" src="./assets/img/but-pet-prof.png">
             <a href="./pages/specialists.html"><img class="butt-pet-prof" src="./assets/img/but-speth.png"></a>
             <img class="butt-pet-prof" src="./assets/img/but-map.png">
-          <a href="./pages/myprof.html"><img class="butt-pet-prof" src="./assets/img/but-prof.png"></a>
+            <a href="./pages/myprof.html"><img class="butt-pet-prof" src="./assets/img/but-prof.png"></a>
         </div>
     </footer>
+
+    <!-- Модальное окно подтверждения отмены -->
+    <div id="cancel-modal" class="modal" style="display: none;">
+        <div class="modal-content" style="width: 280px;">
+            <p class="modal-title" style="font-size: 17px; margin-bottom: 15px;">Подтверждение отмены</p>
+            <p style="margin-bottom: 20px; font-size: 14px;">Вы уверены, что хотите отменить запись?</p>
+            <div class="div-butt" style="gap: 15px;">
+                <button class="cancel-no" style="
+                    background: #000000;
+                    color: #ffffff;
+                    border: none;
+                    padding: 8px 16px;
+                    border-radius: 10px;
+                    cursor: pointer;
+                    font-size: 14px;
+                ">Нет</button>
+                <button class="cancel-yes" style="
+                    background: #ff4444;
+                    color: white;
+                    border: none;
+                    padding: 8px 16px;
+                    border-radius: 10px;
+                    cursor: pointer;
+                    font-size: 14px;
+                ">Да, отменить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // IndexedDB для записей
+        const APPOINTMENT_DB_NAME = 'AppointmentsDB';
+        const APPOINTMENT_STORE_NAME = 'appointments';
+        let appointmentDB;
+        let appointmentToDelete = null;
+
+        // Инициализация базы данных
+        function initAppointmentDB() {
+            const request = indexedDB.open(APPOINTMENT_DB_NAME, 1);
+
+            request.onupgradeneeded = function(event) {
+                const db = event.target.result;
+                if (!db.objectStoreNames.contains(APPOINTMENT_STORE_NAME)) {
+                    const store = db.createObjectStore(APPOINTMENT_STORE_NAME, {
+                        keyPath: 'id',
+                        autoIncrement: true
+                    });
+                    store.createIndex('doctor', 'doctor', { unique: false });
+                    store.createIndex('date', 'date', { unique: false });
+                    store.createIndex('time', 'time', { unique: false });
+                }
+            };
+
+            request.onsuccess = function(event) {
+                appointmentDB = event.target.result;
+                loadAppointments();
+            };
+
+            request.onerror = function(event) {
+                console.error('Ошибка базы данных:', event.target.error);
+            };
+        }
+
+        // Загрузка и отображение записей
+        function loadAppointments() {
+            if (!appointmentDB) return;
+
+            const transaction = appointmentDB.transaction([APPOINTMENT_STORE_NAME], 'readonly');
+            const store = transaction.objectStore(APPOINTMENT_STORE_NAME);
+            const request = store.getAll();
+
+            request.onsuccess = function() {
+                const appointments = request.result;
+                displayAppointments(appointments);
+            };
+        }
+
+        // Отображение записей
+        function displayAppointments(appointments) {
+            const container = document.getElementById('appointments-container');
+            
+            if (appointments.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = '<h3 style="margin: 20px 0 10px 0; color: #000;">Запись на приём:</h3>' +
+                appointments.map(appointment => `
+                    <div class="appointment-card" style="
+                        background: white;
+                        border-radius: 12px;
+                        padding: 15px;
+                        margin: 10px 0;
+                    ">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <p style="font-weight: bold; margin: 0 0 5px 0; font-size: 15px;">${appointment.doctor}</p>
+                                <p style="margin: 0; color: #666; font-size: 14px;">${appointment.date} в ${appointment.time}</p>
+                            </div>
+                            <button onclick="showCancelConfirmation(${appointment.id})" style="
+                                background: #ff4444;
+                                color: white;
+                                border: none;
+                                padding: 5px 10px;
+                                border-radius: 5px;
+                                cursor: pointer;
+                                font-size: 14px;
+                            ">Отменить</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        // Показать окно подтверждения отмены
+        window.showCancelConfirmation = function(id) {
+            appointmentToDelete = id;
+            const cancelModal = document.getElementById('cancel-modal');
+            cancelModal.style.display = 'flex';
+        }
+
+        // Удаление записи после подтверждения
+        function deleteAppointment() {
+            if (!appointmentDB || !appointmentToDelete) return;
+
+            const transaction = appointmentDB.transaction([APPOINTMENT_STORE_NAME], 'readwrite');
+            const store = transaction.objectStore(APPOINTMENT_STORE_NAME);
+            const request = store.delete(appointmentToDelete);
+
+            request.onsuccess = function() {
+                // Закрываем модальное окно
+                const cancelModal = document.getElementById('cancel-modal');
+                cancelModal.style.display = 'none';
+                
+                // Сбрасываем ID записи
+                appointmentToDelete = null;
+                
+                // Перезагружаем список
+                loadAppointments();
+            };
+
+            request.onerror = function() {
+                console.error('Ошибка при удалении записи');
+                appointmentToDelete = null;
+            };
+        }
+
+        // Закрытие модального окна без удаления
+        function closeCancelModal() {
+            const cancelModal = document.getElementById('cancel-modal');
+            cancelModal.style.display = 'none';
+            appointmentToDelete = null;
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            initAppointmentDB();
+
+            // Назначаем обработчики для кнопок модального окна
+            const cancelModal = document.getElementById('cancel-modal');
+            const cancelNoBtn = cancelModal.querySelector('.cancel-no');
+            const cancelYesBtn = cancelModal.querySelector('.cancel-yes');
+
+            cancelNoBtn.addEventListener('click', closeCancelModal);
+            cancelYesBtn.addEventListener('click', deleteAppointment);
+
+            // Закрытие по клику вне окна
+            cancelModal.addEventListener('click', function(e) {
+                if (e.target === cancelModal) {
+                    closeCancelModal();
+                }
+            });
+        });
+
+        // Добавляем стили для модального окна
+        const style = document.createElement('style');
+        style.textContent = `
+            .modal {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.4);
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+            }
+            
+            .modal-content {
+                background: white;
+                padding: 20px;
+                border-radius: 15px;
+                text-align: center;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
 </body>
 
 </html>

@@ -55,21 +55,21 @@ p {
 
 
 .font {
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .font-2 {
-    font-size: 11px;
+    font-size: 12px;
     color: #7E7E7E;
 }
 
 .font-3 {
-    font-size: 13px;
+    font-size: 14px;
     margin-top: 4px;
 }
 
 .font-4 {
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .div-yellow,
@@ -121,7 +121,7 @@ p {
 
 
 .font-wid {
-    font-size: 13px;
+    font-size: 14px;
     margin-top: auto;
 }
 
@@ -166,7 +166,17 @@ header img:last-child {
     width: 25px;
     height: auto;
 }
+.appointments-container {
+    width: 100%;
+    margin: 15px 0;
+}
 
+.appointment-card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    margin: 10px 0;
+}
 @media screen and (orientation: landscape) {
 
     header {
@@ -188,19 +198,19 @@ header img:last-child {
     }
 
     .font {
-        font-size: 16px;
+        font-size: 17px;
     }
 
     .font-2 {
-        font-size: 12px;
+        font-size: 13px;
     }
 
     .font-3 {
-        font-size: 14px;
+        font-size: 15px;
     }
 
     .font-4 {
-        font-size: 15px;
+        font-size: 16px;
     }
 
     .div-yellow,
@@ -218,7 +228,7 @@ header img:last-child {
     }
 
     .font-wid {
-        font-size: 14px;
+        font-size: 15px;
     }
     footer {
         height: 65px;
