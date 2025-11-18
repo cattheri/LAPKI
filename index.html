@@ -15,7 +15,10 @@
     </header>
     <main>
         <div class="artic-white">
-            <img class="ava-pet" src="./assets/img/avatar-pet.png">
+            <!-- Добавлен input для выбора файла -->
+            <input type="file" id="avatar-input" accept="image/*" style="display: none;">
+            <label for="avatar-input" style="cursor: pointer;">
+<img class="ava-pet pet-photo" id="avatar-image" src="./assets/img/avatar-pet.png">            </label>
             <div class="div-p">
                 <p class="font">Имя питомца</p>
                 <p class="font-2">Порода питомца</p>
@@ -25,12 +28,12 @@
                 </a>
             </div>
         </div>
-        
+
         <!-- Блок для отображения записей -->
         <div id="appointments-container" class="appointments-container">
             <!-- Записи будут добавляться сюда динамически -->
         </div>
-        
+
         <div class="div-yellow">
             <p class="font-4">Добавить новую запись</p>
             <img class="plus" src="./assets/img/plus.png">
@@ -94,11 +97,87 @@
         let appointmentDB;
         let appointmentToDelete = null;
 
+        // Загрузка аватара
+        const avatarInput = document.getElementById('avatar-input');
+        const avatarImage = document.getElementById('avatar-image');
+
+        // Загружаем сохраненное фото из localStorage при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function () {
+            const savedAvatar = localStorage.getItem('petAvatar');
+            if (savedAvatar) {
+                avatarImage.src = savedAvatar;
+            }
+
+            // Обработчик выбора файла
+            avatarInput.addEventListener('change', function (event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+
+                    reader.onload = function (e) {
+                        // Создаем временное изображение для обрезки
+                        const tempImage = new Image();
+                        tempImage.onload = function () {
+                            // Создаем canvas для обрезки изображения
+                            const canvas = document.createElement('canvas');
+                            const ctx = canvas.getContext('2d');
+
+                            // Устанавливаем размеры как у оригинала (70x70 для мобильных)
+                            const size = window.innerHeight > window.innerWidth ? 70 : 85;
+                            canvas.width = size;
+                            canvas.height = size;
+
+                            // Вычисляем размеры для квадратного обрезания
+                            const minSize = Math.min(tempImage.width, tempImage.height);
+                            const sourceX = (tempImage.width - minSize) / 2;
+                            const sourceY = (tempImage.height - minSize) / 2;
+
+                            // Рисуем обрезанное изображение
+                            ctx.drawImage(
+                                tempImage,
+                                sourceX, sourceY, minSize, minSize, // source
+                                0, 0, size, size // destination
+                            );
+
+                            // Получаем data URL
+                            const croppedImageUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+                            // Устанавливаем новое изображение
+                            avatarImage.src = croppedImageUrl;
+
+                            // Сохраняем в localStorage
+                            localStorage.setItem('petAvatar', croppedImageUrl);
+                        };
+                        tempImage.src = e.target.result;
+                    };
+
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            initAppointmentDB();
+
+            // Назначаем обработчики для кнопок модального окна
+            const cancelModal = document.getElementById('cancel-modal');
+            const cancelNoBtn = cancelModal.querySelector('.cancel-no');
+            const cancelYesBtn = cancelModal.querySelector('.cancel-yes');
+
+            cancelNoBtn.addEventListener('click', closeCancelModal);
+            cancelYesBtn.addEventListener('click', deleteAppointment);
+
+            // Закрытие по клику вне окна
+            cancelModal.addEventListener('click', function (e) {
+                if (e.target === cancelModal) {
+                    closeCancelModal();
+                }
+            });
+        });
+
         // Инициализация базы данных
         function initAppointmentDB() {
             const request = indexedDB.open(APPOINTMENT_DB_NAME, 1);
 
-            request.onupgradeneeded = function(event) {
+            request.onupgradeneeded = function (event) {
                 const db = event.target.result;
                 if (!db.objectStoreNames.contains(APPOINTMENT_STORE_NAME)) {
                     const store = db.createObjectStore(APPOINTMENT_STORE_NAME, {
@@ -111,12 +190,12 @@
                 }
             };
 
-            request.onsuccess = function(event) {
+            request.onsuccess = function (event) {
                 appointmentDB = event.target.result;
                 loadAppointments();
             };
 
-            request.onerror = function(event) {
+            request.onerror = function (event) {
                 console.error('Ошибка базы данных:', event.target.error);
             };
         }
@@ -129,7 +208,7 @@
             const store = transaction.objectStore(APPOINTMENT_STORE_NAME);
             const request = store.getAll();
 
-            request.onsuccess = function() {
+            request.onsuccess = function () {
                 const appointments = request.result;
                 displayAppointments(appointments);
             };
@@ -138,7 +217,7 @@
         // Отображение записей
         function displayAppointments(appointments) {
             const container = document.getElementById('appointments-container');
-            
+
             if (appointments.length === 0) {
                 container.innerHTML = '';
                 return;
@@ -172,7 +251,7 @@
         }
 
         // Показать окно подтверждения отмены
-        window.showCancelConfirmation = function(id) {
+        window.showCancelConfirmation = function (id) {
             appointmentToDelete = id;
             const cancelModal = document.getElementById('cancel-modal');
             cancelModal.style.display = 'flex';
@@ -186,19 +265,19 @@
             const store = transaction.objectStore(APPOINTMENT_STORE_NAME);
             const request = store.delete(appointmentToDelete);
 
-            request.onsuccess = function() {
+            request.onsuccess = function () {
                 // Закрываем модальное окно
                 const cancelModal = document.getElementById('cancel-modal');
                 cancelModal.style.display = 'none';
-                
+
                 // Сбрасываем ID записи
                 appointmentToDelete = null;
-                
+
                 // Перезагружаем список
                 loadAppointments();
             };
 
-            request.onerror = function() {
+            request.onerror = function () {
                 console.error('Ошибка при удалении записи');
                 appointmentToDelete = null;
             };
@@ -210,26 +289,6 @@
             cancelModal.style.display = 'none';
             appointmentToDelete = null;
         }
-
-        // Инициализация при загрузке страницы
-        document.addEventListener('DOMContentLoaded', function() {
-            initAppointmentDB();
-
-            // Назначаем обработчики для кнопок модального окна
-            const cancelModal = document.getElementById('cancel-modal');
-            const cancelNoBtn = cancelModal.querySelector('.cancel-no');
-            const cancelYesBtn = cancelModal.querySelector('.cancel-yes');
-
-            cancelNoBtn.addEventListener('click', closeCancelModal);
-            cancelYesBtn.addEventListener('click', deleteAppointment);
-
-            // Закрытие по клику вне окна
-            cancelModal.addEventListener('click', function(e) {
-                if (e.target === cancelModal) {
-                    closeCancelModal();
-                }
-            });
-        });
 
         // Добавляем стили для модального окна
         const style = document.createElement('style');
@@ -249,6 +308,14 @@
                 padding: 20px;
                 border-radius: 15px;
                 text-align: center;
+            }
+
+            /* Индикатор что фото можно поменять */
+            .ava-pet {
+                cursor: pointer;
+                width: 70px;
+                height: 70px;
+
             }
         `;
         document.head.appendChild(style);

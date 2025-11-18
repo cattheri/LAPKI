@@ -15,7 +15,8 @@
     </header>
     <main>
         <div class="div-white">
-            <img src="../assets/img/petpass.png">
+            <!-- Заменяем статичное изображение на динамическое -->
+            <img id="pet-photo" src="../assets/img/petpass.png" class="pet-photo">
             <div>
                 <p class="font">Имя питомца</p>
                 <p class="font-2">Порода питомца</p>
@@ -42,7 +43,6 @@
             <div class="wid-health">
                 <p class="font">Здоровье</p>
                 <img class="pencil" src="../assets/img/pencil.png">
-
             </div>
             <div class="wid-health">
                 <p class="font">Заметки</p>
@@ -50,6 +50,86 @@
             </div>
         </div>
     </main>
+
+    <script>
+        // Загружаем сохраненное фото при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            const petPhoto = document.getElementById('pet-photo');
+            const savedAvatar = localStorage.getItem('petAvatar');
+            
+            if (savedAvatar) {
+                petPhoto.src = savedAvatar;
+            }
+            
+            // Можно также добавить возможность смены фото прямо здесь
+            petPhoto.style.cursor = 'pointer';
+            petPhoto.addEventListener('click', function() {
+                // Создаем временный input для выбора файла
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.style.display = 'none';
+                
+                input.addEventListener('change', function(event) {
+                    const file = event.target.files[0];
+                    if (file) {
+                        if (file.size > 5 * 1024 * 1024) {
+                            alert('Файл слишком большой. Выберите фото до 5MB.');
+                            return;
+                        }
+
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            const tempImage = new Image();
+                            tempImage.onload = function() {
+                                const canvas = document.createElement('canvas');
+                                const ctx = canvas.getContext('2d');
+                                
+                                let size;
+                                if (window.innerHeight > window.innerWidth) {
+                                    size = 70; // Размер для вертикальной ориентации
+                                } else {
+                                    size = 85; // Размер для горизонтальной ориентации
+                                }
+                                
+                                canvas.width = size;
+                                canvas.height = size;
+                                
+                                ctx.imageSmoothingEnabled = true;
+                                ctx.imageSmoothingQuality = 'high';
+                                
+                                const minSize = Math.min(tempImage.width, tempImage.height);
+                                const sourceX = (tempImage.width - minSize) / 2;
+                                const sourceY = (tempImage.height - minSize) / 2;
+                                
+                                ctx.drawImage(
+                                    tempImage, 
+                                    sourceX, sourceY, minSize, minSize,
+                                    0, 0, size, size
+                                );
+                                
+                                const croppedImageUrl = canvas.toDataURL('image/jpeg', 0.95);
+                                
+                                // Обновляем фото на этой странице
+                                petPhoto.src = croppedImageUrl;
+                                
+                                // Сохраняем в localStorage (обновится и на главной странице)
+                                localStorage.setItem('petAvatar', croppedImageUrl);
+                            };
+                            tempImage.src = e.target.result;
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    }
+                });
+                
+                document.body.appendChild(input);
+                input.click();
+                document.body.removeChild(input);
+            });
+        });
+    </script>
 </body>
 
 </html>

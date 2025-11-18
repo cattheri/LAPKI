@@ -44,9 +44,12 @@ main {
     gap: 15px;
 }
 
-.ava-pet {
+.ava-pet, .pet-photo {
     width: 70px;
     height: 70px;
+    cursor: pointer;
+    border-radius: 15px;
+    display: flex;
 }
 
 p {
@@ -193,8 +196,7 @@ header img:last-child {
     }
 
     .ava-pet {
-        width: 85px;
-        height: 85px;
+        border-radius: 15px;
     }
 
     .font {

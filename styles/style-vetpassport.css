@@ -50,7 +50,13 @@ body {
     min-height: 100vh;
     overflow-x: hidden;
 }
-
+.pet-photo {
+    border-radius: 10px;
+    width: 55px; /* Размер по умолчанию для мобильных */
+    height: auto;
+    display: flex;
+    object-fit: cover; /* Чтобы фото правильно вписывалось */
+}
 .div-white {
     background-color: white;
     border-radius: 10px 10px 0 0;
@@ -216,5 +222,10 @@ body {
         padding: 0 13px;
         width: 100%;
         height: 40px;
+    }
+     .pet-photo {
+        border-radius: 10px;
+        width: 70px;
+        height: 70px;
     }
 }
